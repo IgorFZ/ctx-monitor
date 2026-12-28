@@ -96,8 +96,9 @@ async function run($: EngineInterface, argv: string[], timeoutMs = 5000): Promis
 }
 
 // Live sessions only: the file of a session that crashed is left behind in ~/.claude/sessions.
+// No `basename`: one process per leftover file cost 1.5 s of CPU per poll with 216 files, in every open session.
 const LIVE_SESSIONS =
-  'for f in "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/sessions/*.json; do p=$(basename "$f" .json); [ -d /proc/$p ] && { cat "$f"; echo; }; done; true'
+  'for f in "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/sessions/*.json; do p=${f##*/}; [ -d "/proc/${p%.json}" ] && { cat "$f"; echo; }; done; true'
 
 let previousCpu: { idle: number; total: number } | undefined
 
